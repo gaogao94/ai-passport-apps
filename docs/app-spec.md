@@ -2,22 +2,24 @@
 
 # AI Passport app specification
 
-An app is a complete firmware image, not a plugin. The system keeps two 3.19 MB
-application slots: it runs from one, and uses the other as a workspace for
-whatever the user opens next — an app or a system update.
+An app is a complete firmware image, not a plugin. The system keeps two
+application slots of 3,342,336 bytes each (0x330000): it runs from one, and uses
+the other as a workspace for whatever the user opens next — an app or a system
+update.
 
 ## Hard requirements
 
 1. **App-only image.** Publish `build/FoloToy-AI-Passport.bin`, never the merged
    `-full.bin`. A merged image starts with the bootloader and is rejected by the
-   device. Maximum size: 3.1 MB.
+   device. Maximum image size: 3,300,000 bytes (the slot is 3,342,336).
 2. **Keep the partition table.** The app boots in a slot laid out by the system's
    `partitions.csv`: `nvs` at `0x9000`, `otadata` at `0xF000`, slots at `0x20000`
    and `0x360000`. Do not change it.
 3. **Never call `esp_ota_mark_app_valid_cancel_rollback()`.** The system boots an
    app in "pending verify" state so that the next reset returns to the home
    screen. An app that marks itself valid takes the slot permanently and the user
-   loses the launcher.
+   loses the launcher. The repository template calls it in `main.c`; delete that
+   call in every app.
 4. **The app does not own the boot decision.** Do not call
    `esp_ota_set_boot_partition()` or write another slot.
 5. **State goes to NVS under your slug.** Use a namespace named after the app
@@ -30,8 +32,8 @@ whatever the user opens next — an app or a system update.
 
 - **Offline first.** Fetch from the network when it is available, but the app must
   open and stay usable without it, with a visible degraded state. Cache the last
-  good data in NVS or a resource partition. `offline: false` in the registry is a
-  promise you must keep.
+  good data in your own NVS namespace (4 KB budget); there is no filesystem and no
+  resource partition. `offline: false` in the registry is a promise you must keep.
 - **Network.** HTTPS only, with `esp_crt_bundle_attach`. The system syncs the
   clock with SNTP at boot; if you start before that, sync it yourself. Prefer
   `raw.githubusercontent.com` URLs: they answer 200 without redirects.
