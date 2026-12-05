@@ -1,0 +1,68 @@
+**English** · [简体中文](app-spec.zh_CN.md)
+
+# AI Passport app specification
+
+An app is a complete firmware image, not a plugin. The system keeps two 3.19 MB
+application slots: it runs from one, and uses the other as a workspace for
+whatever the user opens next — an app or a system update.
+
+## Hard requirements
+
+1. **App-only image.** Publish `build/FoloToy-AI-Passport.bin`, never the merged
+   `-full.bin`. A merged image starts with the bootloader and is rejected by the
+   device. Maximum size: 3.1 MB.
+2. **Keep the partition table.** The app boots in a slot laid out by the system's
+   `partitions.csv`: `nvs` at `0x9000`, `otadata` at `0xF000`, slots at `0x20000`
+   and `0x360000`. Do not change it.
+3. **Never call `esp_ota_mark_app_valid_cancel_rollback()`.** The system boots an
+   app in "pending verify" state so that the next reset returns to the home
+   screen. An app that marks itself valid takes the slot permanently and the user
+   loses the launcher.
+4. **The app does not own the boot decision.** Do not call
+   `esp_ota_set_boot_partition()` or write another slot.
+5. **State goes to NVS under your slug.** Use a namespace named after the app
+   (`word-bear`, `radio`). The partition is 24 KB and shared with Wi-Fi
+   credentials and settings; keep it small and never erase the whole partition.
+6. **Do not store credentials.** No API keys, tokens or personal data in the
+   image.
+
+## Behaviour
+
+- **Offline first.** Fetch from the network when it is available, but the app must
+  open and stay usable without it, with a visible degraded state. Cache the last
+  good data in NVS or a resource partition. `offline: false` in the registry is a
+  promise you must keep.
+- **Network.** HTTPS only, with `esp_crt_bundle_attach`. The system syncs the
+  clock with SNTP at boot; if you start before that, sync it yourself. Prefer
+  `raw.githubusercontent.com` URLs: they answer 200 without redirects.
+- **Return to the launcher.** There is no exit key: the user powers the device off
+  and on, the pending app rolls back, and the home screen returns. Save progress
+  before the user does that; do not rely on surviving a reboot.
+- **UI.** 240×320 portrait, three keys (UP/DOWN/OK). Design your own screens; the
+  system's home, settings and test pages are not a UI kit. Long OK is not reserved
+  for the system.
+- **Power.** Deep sleep is allowed, but the app must come back with its state
+  intact. Do not disable the brownout detector.
+
+## Metadata
+
+Every release adds an entry to `apps.json`:
+
+| Field | Meaning |
+| --- | --- |
+| `slug` | stable id, also the NVS namespace prefix |
+| `name` | shown on the home tile |
+| `version` | `major.minor.patch`, compared numerically |
+| `image` | HTTPS URL to the app-only image |
+| `size` | exact byte length |
+| `offline` | whether the app works without a network |
+| `requires` | `wifi` when it cannot start offline |
+
+The version in the app descriptor (`PROJECT_VER`) must equal `version`.
+
+## Acceptance before publishing
+
+- Builds with the repository's CI and the reported checks pass.
+- Installs over the air and starts; a power cycle returns to the home screen.
+- Works with the network unplugged: opens, shows cached data, says it is offline.
+- Leaves NVS under 4 KB for its own namespace.
