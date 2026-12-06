@@ -30,6 +30,10 @@ update.
 6. **Do not store credentials.** No API keys, tokens or personal data in the
    image.
 
+## Icons
+
+The optional `icon` is a 32x32 RGB565 little-endian blob, 2,048 bytes. The shell downloads it on demand and keeps eight in RAM; PNG is not supported because decoding 96x96 needs about 70 KB of transient heap and the board has no PSRAM. Generate the blob from your source art when publishing.
+
 ## Behaviour
 
 - **Offline first.** Fetch from the network when it is available, but the app must
@@ -63,6 +67,7 @@ Every release adds an entry to `apps.json`:
 | `version` | `major.minor.patch`, compared numerically |
 | `image` | HTTPS URL to the app-only image |
 | `size` | exact byte length |
+| `icon` | optional: HTTPS URL to a 32x32 RGB565 little-endian blob (2,048 bytes) |
 | `offline` | whether the app works without a network |
 | `requires` | `wifi` when it cannot start offline |
 
