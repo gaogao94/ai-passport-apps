@@ -1,5 +1,16 @@
 {
   "schema": 1,
-  "updated": "2026-12-05",
-  "apps": []
+  "updated": "2026-12-06",
+  "apps": [
+    {
+      "slug": "word-bear",
+      "name": "Word Bear",
+      "version": "0.3.0",
+      "summary": "Spanish A1-A2 six-item study with cloud progress and pronunciation.",
+      "image": "https://raw.githubusercontent.com/gaogao94/ai-passport-apps/main/apps/word-bear/app.bin",
+      "size": 1693856,
+      "offline": false,
+      "requires": ["wifi"]
+    }
+  ]
 }
