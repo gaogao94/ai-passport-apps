@@ -10,7 +10,10 @@
       "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@e4fd8551eedf599d450d32b2df885f1d7010fe2c/apps/ppespanol/app.bin",
       "size": 1693840,
       "offline": false,
-      "requires": ["wifi"]
+      "requires": [
+        "wifi"
+      ],
+      "icon": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@ef15c69e15fb71ea2140ddb2ebe7027359e9cf40/apps/ppespanol/icon.png"
     }
   ]
 }
