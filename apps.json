@@ -13,7 +13,7 @@
       "requires": [
         "wifi"
       ],
-      "icon": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@ef15c69e15fb71ea2140ddb2ebe7027359e9cf40/apps/ppespanol/icon.png"
+      "icon": "https://gh-proxy.com/https://raw.githubusercontent.com/gaogao94/ai-passport-apps/b62873e138a8ea4c589b556b4b70a288700ebd9a/apps/ppespanol/icon-32.rgb565"
     }
   ]
 }
