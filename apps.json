@@ -3,16 +3,14 @@
   "updated": "2026-12-06",
   "apps": [
     {
-      "slug": "word-bear",
-      "name": "Word Bear",
-      "version": "0.3.0",
+      "slug": "ppespanol",
+      "name": "ppespanol",
+      "version": "0.4.0",
       "summary": "Spanish A1-A2 six-item study with cloud progress and pronunciation.",
-      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@95b6ad1/apps/word-bear/app.bin",
-      "size": 1693856,
+      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@e4fd8551eedf599d450d32b2df885f1d7010fe2c/apps/ppespanol/app.bin",
+      "size": 1693840,
       "offline": false,
-      "requires": [
-        "wifi"
-      ]
+      "requires": ["wifi"]
     }
   ]
 }
