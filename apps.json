@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "apps": [
     {
       "slug": "ppespanol",
@@ -14,6 +14,19 @@
         "wifi"
       ],
       "icon": "https://gh-proxy.com/https://raw.githubusercontent.com/gaogao94/ai-passport-apps/db3d805ae4ea833d01c2a8158e1a42271a1f0485/apps/ppespanol/icon-32.rgb565"
+    },
+    {
+      "slug": "xiaoa",
+      "name": "XiaoA",
+      "version": "0.1.0",
+      "summary": "Voice assistant and LinkedCare data",
+      "image": "https://raw.githubusercontent.com/gaogao94/ai-passport-apps/main/apps/xiaoa/app.bin",
+      "icon": "https://raw.githubusercontent.com/gaogao94/ai-passport-apps/main/apps/xiaoa/icon.png",
+      "size": 1562656,
+      "offline": false,
+      "requires": [
+        "wifi"
+      ]
     }
   ]
 }
