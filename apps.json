@@ -7,10 +7,12 @@
       "name": "Word Bear",
       "version": "0.3.0",
       "summary": "Spanish A1-A2 six-item study with cloud progress and pronunciation.",
-      "image": "https://raw.githubusercontent.com/gaogao94/ai-passport-apps/main/apps/word-bear/app.bin",
+      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@95b6ad1/apps/word-bear/app.bin",
       "size": 1693856,
       "offline": false,
-      "requires": ["wifi"]
+      "requires": [
+        "wifi"
+      ]
     }
   ]
 }
