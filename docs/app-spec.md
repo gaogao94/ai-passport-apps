@@ -25,6 +25,8 @@ update.
 5. **State goes to NVS under your slug.** Use a namespace named after the app
    (`word-bear`, `radio`). The partition is 24 KB and shared with Wi-Fi
    credentials and settings; keep it small and never erase the whole partition.
+   Do not treat the raw NVS partition as your storage (no `nvs-raw` save files):
+   you would overwrite the system's namespaces.
 6. **Do not store credentials.** No API keys, tokens or personal data in the
    image.
 
@@ -34,9 +36,13 @@ update.
   open and stay usable without it, with a visible degraded state. Cache the last
   good data in your own NVS namespace (4 KB budget); there is no filesystem and no
   resource partition. `offline: false` in the registry is a promise you must keep.
-- **Network.** HTTPS only, with `esp_crt_bundle_attach`. The system syncs the
-  clock with SNTP at boot; if you start before that, sync it yourself. Prefer
-  `raw.githubusercontent.com` URLs: they answer 200 without redirects.
+- **Network.** The app image runs alone: the launcher is not in memory, so the app
+  brings up Wi-Fi itself. You may open the `wifi` namespace **read-only** and use
+  `count` / `ssidN` / `passN` to join a saved network. Never write or erase that
+  namespace, and never raise the provisioning hotspot — credentials belong to the
+  system. HTTPS only, with `esp_crt_bundle_attach`. The clock may not be synced
+  when the app starts; sync it yourself before TLS. Prefer `raw.githubusercontent.com`
+  URLs: they answer 200 without redirects.
 - **Return to the launcher.** There is no exit key: the user powers the device off
   and on, the pending app rolls back, and the home screen returns. Save progress
   before the user does that; do not rely on surviving a reboot.
