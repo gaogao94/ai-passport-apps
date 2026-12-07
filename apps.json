@@ -21,7 +21,7 @@
       "version": "0.1.1",
       "summary": "Voice assistant and LinkedCare data",
       "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@469c52a83b83b9a998ad05bf76377b5e307e11e9/apps/xiaoa/app.bin",
-      "icon": "https://gh-proxy.com/https://raw.githubusercontent.com/gaogao94/ai-passport-apps/5689425b02b4f7a4de52686d6b7bd6c3d6d19536/apps/xiaoa/icon-32.rgb565",
+      "icon": "https://gh-proxy.com/https://raw.githubusercontent.com/gaogao94/ai-passport-apps/a2bed068ad33cf4abb865f1dd80ea81bb2d49c1a/apps/xiaoa/icon-32.rgb565",
       "size": 1563008,
       "offline": false,
       "requires": [
