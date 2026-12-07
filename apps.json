@@ -5,10 +5,10 @@
     {
       "slug": "ppespanol",
       "name": "ppespanol",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "summary": "Spanish A1-A2 six-item study with cloud progress and pronunciation.",
-      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@eee80266d65f7686a973d1b6557de33085d7e139/apps/ppespanol/app.bin",
-      "size": 1694640,
+      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@d56d3ccbf0d4f436767261656485e4ec0d5fc46f/apps/ppespanol/app.bin",
+      "size": 1695248,
       "offline": false,
       "requires": [
         "wifi"
