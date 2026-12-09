@@ -20,8 +20,8 @@
       "name": "XiaoA",
       "version": "0.1.3",
       "summary": "Voice assistant and LinkedCare data",
-      "image": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.2/app.bin",
-      "icon": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.2/icon-32.rgb565",
+      "image": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.3/app.bin",
+      "icon": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.3/icon-32.rgb565",
       "size": 1527472,
       "offline": false,
       "requires": [
