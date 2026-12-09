@@ -144,6 +144,22 @@ def main() -> int:
         print("apps.json updated")
     else:
         print("apps.json unchanged")
+
+    # The device reads the registry from OSS: GitHub raw/gh-proxy is only a
+    # fallback. Upload the rewritten file with a short cache so a new release is
+    # visible within a minute. The key lives under apps/ so the existing public
+    # GetObject policy and the upload AK's apps/* scope cover it.
+    registry_key = "apps/registry.json"
+    registry_body = REGISTRY.read_bytes()
+    bucket_client.put_object(
+        registry_key, registry_body,
+        headers={"Content-Type": "application/json",
+                 "Cache-Control": "public, max-age=60"},
+    )
+    head = bucket_client.head_object(registry_key)
+    if head.content_length != len(registry_body):
+        sys.exit(f"verification failed for {registry_key}")
+    print(f"uploaded {registry_key} ({len(registry_body)} bytes, max-age=60)")
     return 0
 
 
