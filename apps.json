@@ -8,7 +8,7 @@
       "version": "0.4.13",
       "summary": "Spanish A1-A2 six-item study with cloud progress and pronunciation.",
       "image": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/ppespanol/0.4.13/app.bin",
-      "size": 1701120,
+      "size": 1701360,
       "offline": false,
       "requires": [
         "wifi"
