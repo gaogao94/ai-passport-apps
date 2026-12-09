@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Sync the app images referenced by apps.json to Alibaba OSS.
+"""Sync the app images and the shell OTA tree to Alibaba OSS.
 
-Run by .github/workflows/oss-sync.yml after a registry or image push. The job is
-to make the device download from OSS; it never rebuilds or changes a version.
+Run by .github/workflows/oss-sync.yml after a registry, app, or fw push. The job
+is to make the device download from OSS; it never rebuilds or changes a version.
 
-The script is idempotent: an object whose length and MD5 match is left alone.
-It rewrites only the image/icon URLs in apps.json and leaves the app binaries in
-the repository untouched.
+App images and firmware are skipped when length and MD5 match. The registry and
+fw/version.txt are always re-uploaded so their short Cache-Control stays fresh.
+A missing or mismatched image/firmware exits non-zero before the registry PUT;
+the workflow's commit step is then skipped and a re-run retries it.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import struct
 import sys
 from datetime import datetime, timezone
@@ -29,6 +31,8 @@ APPS_DIR = ROOT / "apps"
 BUCKET = os.environ.get("OSS_BUCKET", "passport-app")
 ENDPOINT = os.environ.get("OSS_ENDPOINT", "oss-cn-hangzhou.aliyuncs.com")
 CACHE_CONTROL = "public, max-age=31536000, immutable"
+SHORT_CACHE = "public, max-age=60"
+FW_PREFIX = "apps/fw"
 APP_MAGIC = 0xABCD5432
 APP_DESCRIPTOR_OFFSET = 0x20
 APP_VERSION_OFFSET = 0x30
@@ -82,13 +86,19 @@ def check_image_version(path: Path, expected: str) -> None:
     found = image_version(path)
     if found != expected:
         sys.exit(
-            f"{path}: embedded version {found!r} does not match apps.json "
-            f"{expected!r}; commit the new image and the registry bump together"
+            f"{path}: embedded version {found!r} does not match the requested "
+            f"{expected!r}; commit the new image and its version pointer together"
         )
 
 
 def ensure(bucket_client: "oss2.Bucket", key: str, path: Path,
-           content_type: str) -> None:
+           content_type: str, cache_control: str = CACHE_CONTROL,
+           reupload: bool = False) -> None:
+    """Upload path to key unless length/MD5 match.
+
+    reupload=True refreshes the object even when the bytes match, so a changed
+    Cache-Control on a short-cached pointer is actually applied.
+    """
     if not path.is_file():
         sys.exit(f"missing {path}")
     local_md5 = md5(path)
@@ -101,19 +111,43 @@ def ensure(bucket_client: "oss2.Bucket", key: str, path: Path,
             raise
         head = None
 
-    if (head is not None and head.content_length == size and
+    if (not reupload and head is not None and head.content_length == size and
             (head.etag or "").strip('"').upper() == local_md5):
         print(f"unchanged {key}")
         return
 
     bucket_client.put_object_from_file(
         key, str(path),
-        headers={"Content-Type": content_type, "Cache-Control": CACHE_CONTROL},
+        headers={"Content-Type": content_type, "Cache-Control": cache_control},
     )
     head = bucket_client.head_object(key)
     if head.content_length != size or (head.etag or "").strip('"').upper() != local_md5:
         sys.exit(f"verification failed for {key}")
     print(f"uploaded {key} ({size} bytes)")
+
+
+def sync_firmware(bucket_client: "oss2.Bucket") -> None:
+    """Mirror the shell OTA tree: fw/version.txt and fw/<version>/firmware.bin."""
+    fw_dir = ROOT / "fw"
+    version_file = fw_dir / "version.txt"
+    if not version_file.is_file():
+        print("fw/version.txt missing; skipping the shell OTA mirror")
+        return
+
+    version = version_file.read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        sys.exit(f"fw/version.txt has an invalid version: {version!r}")
+    firmware = fw_dir / version / "firmware.bin"
+    if not firmware.is_file():
+        sys.exit(f"missing {firmware}; add the shell image for {version}")
+    check_image_version(firmware, version)
+
+    # The shell checks version.txt on every update; keep its cache short. The
+    # firmware path is versioned, so it can be cached forever.
+    ensure(bucket_client, f"{FW_PREFIX}/version.txt", version_file, "text/plain",
+           cache_control=SHORT_CACHE, reupload=True)
+    ensure(bucket_client, f"{FW_PREFIX}/{version}/firmware.bin", firmware,
+           "application/octet-stream")
 
 
 def main() -> int:
@@ -146,20 +180,13 @@ def main() -> int:
         print("apps.json unchanged")
 
     # The device reads the registry from OSS: GitHub raw/gh-proxy is only a
-    # fallback. Upload the rewritten file with a short cache so a new release is
-    # visible within a minute. The key lives under apps/ so the existing public
-    # GetObject policy and the upload AK's apps/* scope cover it.
-    registry_key = "apps/registry.json"
-    registry_body = REGISTRY.read_bytes()
-    bucket_client.put_object(
-        registry_key, registry_body,
-        headers={"Content-Type": "application/json",
-                 "Cache-Control": "public, max-age=60"},
-    )
-    head = bucket_client.head_object(registry_key)
-    if head.content_length != len(registry_body):
-        sys.exit(f"verification failed for {registry_key}")
-    print(f"uploaded {registry_key} ({len(registry_body)} bytes, max-age=60)")
+    # fallback. Keep its cache short so a new release is visible within a minute.
+    # The key lives under apps/ so the existing public GetObject policy and the
+    # upload AK's apps/* scope cover it.
+    ensure(bucket_client, "apps/registry.json", REGISTRY, "application/json",
+           cache_control=SHORT_CACHE, reupload=True)
+
+    sync_firmware(bucket_client)
     return 0
 
 

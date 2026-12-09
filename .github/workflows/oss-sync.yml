@@ -6,6 +6,9 @@ on:
     paths:
       - apps.json
       - "apps/**"
+      - "fw/**"
+      - tools/oss_sync.py
+      - .github/workflows/oss-sync.yml
   workflow_dispatch:
 
 permissions:
