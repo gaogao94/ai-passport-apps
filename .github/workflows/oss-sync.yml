@@ -1,0 +1,71 @@
+name: Sync app images to OSS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps.json
+      - "apps/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oss-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      OSS_BUCKET: passport-app
+      OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
+      OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+      OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install oss2
+        run: python -m pip install --disable-pip-version-check oss2
+
+      - name: Upload images and rewrite the registry
+        run: python tools/oss_sync.py
+
+      - name: Commit the registry change
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- apps.json; then
+            echo "registry already points at OSS"
+            exit 0
+          fi
+
+          git config user.name "oss-sync[bot]"
+          git config user.email "oss-sync@users.noreply.github.com"
+          git add apps.json
+          git commit -m "chore(apps): point images at OSS [skip ci]"
+
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "push raced with another commit; retrying ($attempt/3)" >&2
+            git fetch origin main
+            git reset --hard origin/main
+            python tools/oss_sync.py
+            if git diff --quiet -- apps.json; then
+              exit 0
+            fi
+            git add apps.json
+            git commit -m "chore(apps): point images at OSS [skip ci]"
+            sleep 3
+          done
+
+          echo "could not push the registry change" >&2
+          exit 1
