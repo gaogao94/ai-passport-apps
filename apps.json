@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-09",
   "apps": [
     {
       "slug": "ppespanol",
       "name": "ppespanol",
-      "version": "0.4.5",
+      "version": "0.4.4",
       "summary": "Spanish A1-A2 six-item study with cloud progress and pronunciation.",
-      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@86714e6f08ffcc704c4c5d99a37faf7a39ad3b53/apps/ppespanol/app.bin",
-      "size": 1628304,
+      "image": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/ppespanol/0.4.4/app.bin",
+      "size": 1632000,
       "offline": false,
       "requires": [
         "wifi"
       ],
-      "icon": "https://gh-proxy.com/https://raw.githubusercontent.com/gaogao94/ai-passport-apps/db3d805ae4ea833d01c2a8158e1a42271a1f0485/apps/ppespanol/icon-32.rgb565"
+      "icon": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/ppespanol/0.4.4/icon-32.rgb565"
     },
     {
       "slug": "xiaoa",
       "name": "XiaoA",
       "version": "0.1.1",
       "summary": "Voice assistant and LinkedCare data",
-      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@469c52a83b83b9a998ad05bf76377b5e307e11e9/apps/xiaoa/app.bin",
-      "icon": "https://gh-proxy.com/https://raw.githubusercontent.com/gaogao94/ai-passport-apps/a2bed068ad33cf4abb865f1dd80ea81bb2d49c1a/apps/xiaoa/icon-32.rgb565",
+      "image": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.1/app.bin",
+      "icon": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.1/icon-32.rgb565",
       "size": 1563008,
       "offline": false,
       "requires": [
