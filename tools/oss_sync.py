@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import struct
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +29,10 @@ APPS_DIR = ROOT / "apps"
 BUCKET = os.environ.get("OSS_BUCKET", "passport-app")
 ENDPOINT = os.environ.get("OSS_ENDPOINT", "oss-cn-hangzhou.aliyuncs.com")
 CACHE_CONTROL = "public, max-age=31536000, immutable"
+APP_MAGIC = 0xABCD5432
+APP_DESCRIPTOR_OFFSET = 0x20
+APP_VERSION_OFFSET = 0x30
+APP_VERSION_LENGTH = 0x20
 
 FILES = (
     ("app.bin", "image", "application/octet-stream"),
@@ -61,6 +66,25 @@ def md5(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest().upper()
+
+
+def image_version(path: Path) -> str:
+    """Return the version embedded in an app-only ESP image."""
+    header = path.read_bytes()[:APP_VERSION_OFFSET + APP_VERSION_LENGTH]
+    if (len(header) < APP_VERSION_OFFSET + APP_VERSION_LENGTH or header[0] != 0xE9 or
+            struct.unpack_from("<I", header, APP_DESCRIPTOR_OFFSET)[0] != APP_MAGIC):
+        sys.exit(f"{path}: not an app-only ESP image")
+    raw = header[APP_VERSION_OFFSET:APP_VERSION_OFFSET + APP_VERSION_LENGTH]
+    return raw.split(b"\0", 1)[0].decode("ascii", "replace")
+
+
+def check_image_version(path: Path, expected: str) -> None:
+    found = image_version(path)
+    if found != expected:
+        sys.exit(
+            f"{path}: embedded version {found!r} does not match apps.json "
+            f"{expected!r}; commit the new image and the registry bump together"
+        )
 
 
 def ensure(bucket_client: "oss2.Bucket", key: str, path: Path,
@@ -103,6 +127,8 @@ def main() -> int:
         for filename, field, content_type in FILES:
             path = APPS_DIR / slug / filename
             key = f"apps/{slug}/{version}/{filename}"
+            if filename == "app.bin":
+                check_image_version(path, version)
             ensure(bucket_client, key, path, content_type)
             url = f"https://{BUCKET}.{public_host()}/{key}"
             if app.get(field) != url:
