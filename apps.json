@@ -18,11 +18,11 @@
     {
       "slug": "xiaoa",
       "name": "XiaoA",
-      "version": "0.1.12",
+      "version": "0.1.14",
       "summary": "Voice assistant and LinkedCare data",
-      "image": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.12/app.bin",
-      "icon": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/xiaoa/0.1.12/icon-32.rgb565",
-      "size": 1531968,
+      "image": "https://raw.githubusercontent.com/gaogao94/ai-passport-apps/main/apps/xiaoa/app.bin",
+      "icon": "https://raw.githubusercontent.com/gaogao94/ai-passport-apps/main/apps/xiaoa/icon-32.rgb565",
+      "size": 1532336,
       "offline": false,
       "requires": [
         "wifi"
