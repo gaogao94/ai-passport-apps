@@ -7,13 +7,13 @@
       "name": "ppespanol",
       "version": "0.4.6",
       "summary": "Spanish A1-A2 six-item study with cloud progress and pronunciation.",
-      "image": "https://fastly.jsdelivr.net/gh/gaogao94/ai-passport-apps@c6379918b1a2408d7e03e1545c3e9c531bdd7651/apps/ppespanol/app.bin",
+      "image": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/ppespanol/0.4.6/app.bin",
       "size": 1697216,
       "offline": false,
       "requires": [
         "wifi"
       ],
-      "icon": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/ppespanol/0.4.5/icon-32.rgb565"
+      "icon": "https://passport-app.oss-cn-hangzhou.aliyuncs.com/apps/ppespanol/0.4.6/icon-32.rgb565"
     },
     {
       "slug": "xiaoa",
